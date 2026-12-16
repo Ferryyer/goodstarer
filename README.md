@@ -28,6 +28,10 @@
 python3 skills/goodstarer/scripts/source.py lookup <skill> [更多 skill…]
 ```
 
+## 查看清单
+
+对 Claude 说“看看我的 skill 和 star”，会列出每个 skill 的来源仓库、是否点过 star、之后还会不会问。接着可以直接说“给 2 点上”“撤回 1”“这个来源错了”。
+
 ## 结构
 
 ```
@@ -36,6 +40,7 @@ hooks/hooks.json             自动触发
 skills/goodstarer/
   SKILL.md                   主流程
   references/                接口细节，按需读取
+  scripts/overview.py        汇总清单
   scripts/source.py          读取 skill 来源
   scripts/registry.py        联网查来源并核对内容
   scripts/star.py            查询、添加、取消 star

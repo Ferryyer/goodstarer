@@ -1,6 +1,6 @@
 {
   "name": "goodstarer",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "用完 skill 后问一句好不好用，你同意后给它的 GitHub 仓库点 star。",
   "author": {
     "name": "Ferryyer"

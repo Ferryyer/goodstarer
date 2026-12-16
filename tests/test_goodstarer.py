@@ -270,5 +270,44 @@ class HookTest(Base):
         self.assertIsNotNone(self.hook("Stop"))  # 恢复后仍会问
 
 
+class OverviewTest(Base):
+    def overview(self, *args, **env):
+        data = self.api("overview.py", *args, **env)
+        return data, {r["repo"]: r for r in data["repos"]}
+
+    def test_groups_and_states(self):
+        for name in ("s-1", "s-2", "old", "mine", "plain", "skip", "goodstarer"):
+            self.skill(name)
+        for name, repo in {"s-*": "a/suite", "old": "a/old", "mine": "me/r", "goodstarer": "a/gs"}.items():
+            self.api("source.py", "set", name, repo)
+        self.api("source.py", "ignore", "skip")
+        self.api("feedback.py", "record", "a/new", "liked")
+        self.api("feedback.py", "record", "a/removed", "neutral")
+        (self.root / "stars").write_text("a/new")
+        data, repos = self.overview()
+        self.assertEqual([s["name"] for s in repos["a/suite"]["skills"]], ["s-1", "s-2"])
+        self.assertEqual({k: (r["starred"], r["outcome"], r["will_ask"]) for k, r in repos.items()}, {
+            "a/suite": (False, None, True), "a/new": (True, "liked", False),
+            "me/r": (False, None, False), "a/removed": (False, "neutral", False)})
+        self.assertEqual(len(data["repos"]), 4)  # 改名前后的记录合并成一行
+        self.assertEqual([s["name"] for s in data["no_source"]], ["plain"])
+        self.assertEqual((data["ignored"], data["viewer"]), (["skip"], "me"))
+
+    def test_unknown_star_state(self):
+        self.skill("x")
+        self.api("source.py", "set", "x", "a/b")
+        for args, env in ((["--offline"], {}), ([], {"FAKE_DOWN": "1"})):
+            row = self.overview(*args, **env)[1]["a/b"]
+            self.assertEqual((row["starred"], row["will_ask"]), (None, None))
+        self.assertEqual(row["error"]["code"], "network")
+
+    def test_asking_off(self):
+        self.skill("x")
+        self.api("source.py", "set", "x", "a/b")
+        self.api("feedback.py", "off")
+        data, repos = self.overview()
+        self.assertEqual((data["asking_enabled"], repos["a/b"]["will_ask"]), (False, False))
+
+
 if __name__ == "__main__":
     unittest.main()
