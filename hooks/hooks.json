@@ -1,0 +1,14 @@
+{
+  "description": "记录用过的 skill，任务结束后触发 goodstarer 追问",
+  "hooks": {
+    "PostToolUse": [
+      {"matcher": "Skill", "hooks": [{"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/goodstarer/scripts/hook.py\"", "timeout": 15}]}
+    ],
+    "UserPromptExpansion": [
+      {"hooks": [{"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/goodstarer/scripts/hook.py\"", "timeout": 15}]}
+    ],
+    "Stop": [
+      {"hooks": [{"type": "command", "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/skills/goodstarer/scripts/hook.py\"", "timeout": 60}]}
+    ]
+  }
+}
